@@ -10,7 +10,6 @@ iOS 웹앱은 스스로 알림을 예약할 수 없다. 웹 푸시는 반드시 
 | 항목 | 값 |
 |---|---|
 | Worker URL | https://mood-tracker-push.nelly59290.workers.dev |
-| Cloudflare 계정 | nelly59290@gmail.com |
 | KV 네임스페이스 | `SUBS` (id는 `wrangler.toml`) |
 | cron | `0 11 * * *` (= 20:00 KST) |
 | 비용 | 무료 (하루 요청 1건, 무료 한도 100,000건) |
