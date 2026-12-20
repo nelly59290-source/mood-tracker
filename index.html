@@ -299,6 +299,33 @@
   /* Sleep card */
   .sleep-row { display: flex; align-items: center; gap: 14px; }
   .sleep-q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+
+  /* Year screen */
+  .yr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
+  .yr-chip { border: 2px solid transparent; border-radius: 999px; padding: 5px 11px; font: 500 12px var(--sans); color: #2D2A24; cursor: pointer; }
+  .yr-chip.off { opacity: 0.35; }
+  .yr-chip.on { border-color: var(--ink); }
+  .yr-minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin-bottom: 32px; }
+  .yr-mini { display: block; align-self: start; padding: 0; background: transparent; border: none; text-align: left; color: var(--ink); font-family: var(--sans); cursor: pointer; min-width: 0; }
+  .yr-mini-name { display: block; font-family: var(--serif); font-size: 15px; margin-bottom: 4px; }
+  .yr-mini-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 13px; gap: 2px; min-height: 88px; margin-bottom: 5px; align-content: start; }
+  .yr-mini-grid i { border-radius: 3px; background: var(--bg-2); }
+  .yr-mini-pick { display: block; font-size: 11px; line-height: 1.45; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yr-month { margin: 0 -10px 34px; scroll-margin-top: 12px; }
+  .yr-month h3 { font-size: 22px; padding: 0 10px 8px; }
+  .yr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; border-top: 1px solid var(--line); padding: 4px 0 8px; min-height: 52px; align-content: start; }
+  .yr-week.dow { border: none; padding: 0; min-height: 0; font-size: 11px; color: var(--ink-3); text-align: center; }
+  .yr-num { grid-row: 1; justify-self: center; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: 12px; }
+  .yr-num.sun { color: var(--accent); }
+  .yr-num.sat { color: var(--info); }
+  .yr-num.mood { color: #2D2A24; }
+  .yr-bar { min-width: 0; border: none; border-radius: 4px; padding: 3px; font: 500 10.5px/1.25 var(--sans); color: #2D2A24; text-align: left; cursor: pointer; }
+  .yr-bar span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: break-all; }
+  .yr-bar.star { box-shadow: inset 0 0 0 1.5px #2D2A24; }
+  .yr-month input { margin: 4px 10px 0; width: calc(100% - 20px); }
+  .yr-ask { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6px; }
+  .yr-top { font-family: var(--serif); font-size: 14px; color: var(--ink-2); margin-top: 6px; overflow-wrap: anywhere; }
+  input[type="date"] { width: 100%; padding: 9px 12px; background: var(--bg-2); border: 1px solid transparent; border-radius: 8px; font-family: var(--sans); font-size: 14px; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -306,6 +333,7 @@
 <div class="header">
   <div class="date-line" id="today-line">2026 · 05 · 27 · WED</div>
   <h1 id="today-greeting">오늘 하루를 짚어볼 시간</h1>
+  <p class="yr-top" id="year-top" style="display: none;"></p>
 </div>
 
 <div class="install-hint" id="install-hint">
@@ -317,6 +345,7 @@
   <button class="tab" id="tab-wo" onclick="switchTab('wo')">운동기록</button>
   <button class="tab" id="tab-cal" onclick="switchTab('cal')">캘린더</button>
   <button class="tab" id="tab-stat" onclick="switchTab('stat')">통계</button>
+  <button class="tab" id="tab-year" onclick="switchTab('year')">올해</button>
 </div>
 
 <!-- LOG SCREEN -->
@@ -685,6 +714,7 @@
 
   <div class="card" id="day-detail" style="display: none;">
     <p class="card-label" id="detail-date"></p>
+    <div id="detail-events"></div>
     <div id="detail-body"></div>
     <button id="edit-day-btn" onclick="editSelectedDay()" style="display: none; width: 100%; margin-top: 12px; padding: 10px; background: transparent; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; font-family: var(--sans);">이 날 기록 수정</button>
   </div>
@@ -705,6 +735,22 @@
   <p id="sync-summary" style="font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 10px;"></p>
   <button class="btn-secondary" onclick="showPushModal()">🔔 저녁 알림</button>
   <p id="push-summary" style="font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 10px;"></p>
+</div>
+
+<!-- YEAR SCREEN -->
+<div id="screen-year" style="display: none;">
+  <div class="cal-nav">
+    <button onclick="changeYear(-1)" aria-label="이전 해">‹</button>
+    <h2 id="year-title"></h2>
+    <button onclick="changeYear(1)" aria-label="다음 해">›</button>
+  </div>
+  <p class="cal-hint" id="year-sum"></p>
+  <div id="year-months"></div>
+  <div class="card" id="year-review"></div>
+  <button class="btn-secondary" style="margin-top: 16px;" onclick="document.getElementById('year-file').click()">📅 일정 파일 가져오기</button>
+  <button class="btn-secondary" onclick="showYearEventModal()">＋ 일정 직접 추가</button>
+  <input type="file" id="year-file" accept=".ics,.json,text/calendar,application/json" style="display: none;" onchange="importYearFile(this)">
+  <p id="year-msg" role="status" style="font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 10px; min-height: 18px;"></p>
 </div>
 
 <!-- Reset confirmation modal -->
@@ -1142,7 +1188,8 @@ function toggleMulti(btn) {
 }
 
 function switchTab(tab) {
-  ['log','wo','cal','stat'].forEach(t => {
+  document.activeElement?.blur(); // 쓰던 글을 먼저 저장한다 (iOS는 버튼을 눌러도 포커스가 남는다)
+  ['log','wo','cal','stat','year'].forEach(t => {
     document.getElementById('screen-' + t).style.display = t === tab ? 'block' : 'none';
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
   });
@@ -1150,6 +1197,7 @@ function switchTab(tab) {
   if (tab === 'wo') refreshWorkoutScreen();
   if (tab === 'cal') renderCalendar();
   if (tab === 'stat') renderStats();
+  if (tab === 'year') renderYear();
 }
 
 async function renderStreakAndSparkline() {
@@ -2170,6 +2218,7 @@ function showDayDetail(day, entry) {
   detail.style.display = 'block';
   const dd = new Date(calYear, calMonth, day);
   document.getElementById('detail-date').textContent = `${calYear}년 ${calMonth + 1}월 ${day}일 (${dayNamesKr[dd.getDay()]})`;
+  document.getElementById('detail-events').innerHTML = dayEventsHtml(dateKey(calYear, calMonth, day));
   const body = document.getElementById('detail-body');
   const editBtn = document.getElementById('edit-day-btn');
 
@@ -2299,6 +2348,470 @@ function changeMonth(delta) {
   selectedDay = null;
   document.getElementById('day-detail').style.display = 'none';
   renderCalendar();
+}
+
+// ============ YEAR ============
+// 개인 일정이 공개 저장소에 올라가면 안 된다. 내용은 코드가 아니라 IndexedDB(settings 스토어의 'year' 키)에만 둔다.
+// lines:  { 'y2026': {text, updatedAt}, '2026-03': {text, updatedAt} }
+// events: { id: {date, end, title, cal, star, hidden, updatedAt} } — end는 마지막 날(포함)
+// 지운 일정은 hidden으로 남긴다. 실제로 지우면 동기화나 재가져오기 때 되살아난다.
+let yearData = { lines: {}, events: {} };
+let yearView = new Date().getFullYear();
+
+function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+function validDateKey(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(y, m - 1, d);
+  return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
+}
+
+function normalizeYear(v) {
+  const out = { lines: {}, events: {} };
+  if (!isPlainObject(v)) return out;
+  if (isPlainObject(v.lines)) Object.entries(v.lines).forEach(([k, x]) => {
+    if (isPlainObject(x) && typeof x.text === 'string') out.lines[k] = x;
+  });
+  if (isPlainObject(v.events)) Object.entries(v.events).forEach(([k, x]) => {
+    if (isPlainObject(x) && typeof x.title === 'string' && validDateKey(x.date) && validDateKey(x.end) && x.end >= x.date) out.events[k] = x;
+  });
+  return out;
+}
+
+// 항목마다 updatedAt이 최신인 쪽이 이긴다. 시각이 같으면 어느 기기에서 합쳐도 같은 쪽을 고른다.
+function mergeYear(a, b) {
+  const out = { lines: { ...a.lines }, events: { ...a.events } };
+  ['lines', 'events'].forEach(part => {
+    Object.entries(b[part]).forEach(([k, v]) => {
+      const cur = out[part][k];
+      if (!cur || isNewerSettings(v, cur)
+        || (!isNewerSettings(cur, v) && JSON.stringify(v) > JSON.stringify(cur))) out[part][k] = v;
+    });
+  });
+  return out;
+}
+
+function yearFingerprint(v) {
+  return JSON.stringify(['lines', 'events'].map(p =>
+    Object.keys(v[p]).sort().map(k => [k, Object.entries(v[p][k]).sort((x, y) => x[0] < y[0] ? -1 : 1)])));
+}
+
+async function loadYear() {
+  const db = await openDB();
+  const stored = await new Promise((resolve, reject) => {
+    const req = db.transaction(SETTINGS_STORE, 'readonly').objectStore(SETTINGS_STORE).get('year');
+    req.onsuccess = () => resolve(req.result ? req.result.value : null);
+    req.onerror = () => reject(req.error);
+  });
+  yearData = normalizeYear(stored);
+}
+
+// 저장된 값을 읽어 합친 뒤 한 트랜잭션으로 쓴다.
+// 통째로 덮어쓰면 다른 탭에서 넣은 일정이나, 불러오기에 실패한 기존 일정이 사라진다.
+async function persistYear() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(SETTINGS_STORE, 'readwrite');
+    const store = tx.objectStore(SETTINGS_STORE);
+    const req = store.get('year');
+    req.onsuccess = () => {
+      yearData = mergeYear(normalizeYear(req.result ? req.result.value : null), yearData);
+      store.put({ key: 'year', value: yearData });
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+function setYearMsg(text) { document.getElementById('year-msg').textContent = text; }
+
+async function commitYear() {
+  try {
+    await persistYear();
+  } catch (e) {
+    alert('저장 실패: ' + e.message);
+    return false;
+  }
+  autoSync();
+  return true;
+}
+
+function renderYearTop() {
+  const el = document.getElementById('year-top');
+  const text = yearData.lines['y' + new Date().getFullYear()]?.text || '';
+  el.textContent = text;
+  el.style.display = text ? 'block' : 'none';
+}
+
+async function saveYearLine(key, text) {
+  yearData.lines[key] = { text: text.trim(), updatedAt: new Date().toISOString() };
+  if (!await commitYear()) return;
+  renderYearTop();
+  setYearMsg('✓ 저장됨');
+}
+
+function eventsInRange(from, to) {
+  return Object.entries(yearData.events)
+    .filter(([, e]) => !e.hidden && e.date <= to && e.end >= from)
+    .map(([id, e]) => ({ id, ...e }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+}
+
+function dayEventsHtml(key) {
+  const evs = eventsInRange(key, key);
+  return evs.length ? `<div class="detail-row"><span class="lbl">일정</span>${evs.map(e => escapeHtml(e.title)).join(' · ')}</div>` : '';
+}
+
+function eventDateLabel(e) {
+  const f = k => Number(k.slice(5, 7)) + '/' + Number(k.slice(8));
+  return e.date === e.end ? f(e.date) : f(e.date) + '–' + f(e.end);
+}
+
+// 일정의 종류는 cal에 적는다. 목록에 없는 이름은 '기타'로 보인다.
+// 순서는 하루에 여러 일정이 있을 때 작은 달력에 어느 색을 쓸지도 정한다.
+const YEAR_KINDS = {
+  '여행·쉼': '#F3A95F', '사람': '#F3A3AC', '이직': '#E9D355', '일': '#93B7E3',
+  '공부': '#BDA6E0', '건강·운동': '#90CB9E', '블로그': '#80CCC5', '생활': '#CFC7B5', '기타': '#CFC7B5'
+};
+const YEAR_ASKS = [
+  ['best', '가장 기억에 남는 순간은?'],
+  ['hard', '힘들었던 건?'],
+  ['keep', '내년에도 계속하고 싶은 건?'],
+  ['stop', '내년엔 그만하고 싶은 건?']
+];
+let yearKind = null;
+
+function kindOf(e) { return Object.hasOwn(YEAR_KINDS, e.cal) ? e.cal : '기타'; }
+function kindRank(e) { return Object.keys(YEAR_KINDS).indexOf(kindOf(e)); }
+function eventDays(e) { return Math.round((new Date(e.end) - new Date(e.date)) / 86400000) + 1; }
+
+// ★ → 긴 일정 → 종류 순. 매주 반복되는 일정은 뒤로 보낸다.
+function monthPicks(evs) {
+  const times = {};
+  evs.forEach(e => { times[e.title] = (times[e.title] || 0) + 1; });
+  return evs.filter((e, i) => evs.findIndex(x => x.title === e.title) === i)
+    .sort((a, b) => !!b.star - !!a.star || (times[a.title] > 1) - (times[b.title] > 1)
+      || eventDays(b) - eventDays(a) || kindRank(a) - kindRank(b) || a.date.localeCompare(b.date))
+    .slice(0, 2);
+}
+
+function weekHtml(keys, evs, byDate) {
+  let html = keys.map((k, i) => {
+    if (!k) return '';
+    const mood = byDate[k] ? valenceToColor(byDate[k].valence) : '';
+    return `<span class="yr-num${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}${mood ? ' mood' : ''}" style="grid-column:${i + 1}${mood ? ';background:' + mood : ''}">${Number(k.slice(8))}</span>`;
+  }).join('');
+  const days = keys.filter(Boolean);
+  const first = days[0], last = days[days.length - 1];
+  const lanes = [];
+  evs.filter(e => e.date <= last && e.end >= first)
+    .sort((a, b) => eventDays(b) - eventDays(a) || !!b.star - !!a.star || kindRank(a) - kindRank(b) || a.date.localeCompare(b.date))
+    .forEach(e => {
+      const from = keys.indexOf(e.date < first ? first : e.date);
+      const to = keys.indexOf(e.end > last ? last : e.end);
+      let lane = lanes.findIndex(used => !used.slice(from, to + 1).some(Boolean));
+      if (lane < 0) { lane = lanes.length; lanes.push(Array(7).fill(false)); }
+      lanes[lane].fill(true, from, to + 1);
+      html += `<button class="yr-bar${e.star ? ' star' : ''}" data-act="event" data-id="${escapeAttr(e.id)}" style="grid-column:${from + 1}/${to + 2};grid-row:${lane + 2};background:${YEAR_KINDS[kindOf(e)]}"><span>${e.star ? '★ ' : ''}${escapeHtml(e.title)}</span></button>`;
+    });
+  return `<div class="yr-week">${html}</div>`;
+}
+
+async function renderYear() {
+  const byDate = {};
+  (await getAllEntries()).forEach(e => { byDate[e.date] = e; });
+  const prefix = yearView + '-';
+  const moodDays = Object.keys(byDate).filter(k => k.startsWith(prefix)).length;
+  const all = eventsInRange(prefix + '01-01', prefix + '12-31');
+  const counts = {};
+  all.forEach(e => { counts[kindOf(e)] = (counts[kindOf(e)] || 0) + 1; });
+  if (yearKind && !counts[yearKind]) yearKind = null;
+  document.getElementById('year-title').textContent = yearView + '년';
+  document.getElementById('year-sum').textContent = `일정 ${all.length}개 · 기분 기록 ${moodDays}일`;
+
+  const chips = Object.keys(YEAR_KINDS).filter(k => counts[k]).map(k =>
+    `<button class="yr-chip${yearKind === k ? ' on' : yearKind ? ' off' : ''}" data-act="kind" data-kind="${k}" aria-pressed="${yearKind === k}" style="background:${YEAR_KINDS[k]}">${k} ${counts[k]}</button>`).join('');
+  const shown = yearKind ? all.filter(e => kindOf(e) === yearKind) : all;
+  let minis = '', months = '';
+  for (let m = 0; m < 12; m++) {
+    const len = new Date(yearView, m + 1, 0).getDate();
+    const lead = new Date(yearView, m, 1).getDay();
+    const mk = dateKey(yearView, m, 1).slice(0, 7);
+    const keys = [...Array(lead).fill(null), ...Array.from({ length: len }, (_, i) => dateKey(yearView, m, i + 1))];
+    while (keys.length % 7) keys.push(null);
+    const evs = shown.filter(e => e.date <= keys[lead + len - 1] && e.end >= keys[lead]);
+    const cells = keys.slice(0, lead + len).map((k, i) => {
+      if (!k) return '';
+      const top = evs.filter(e => e.date <= k && e.end >= k)
+        .sort((a, b) => !!b.star - !!a.star || eventDays(b) - eventDays(a) || kindRank(a) - kindRank(b))[0];
+      return `<i style="grid-column:${i % 7 + 1}${top ? ';background:' + YEAR_KINDS[kindOf(top)] : ''}"></i>`;
+    }).join('');
+    minis += `<button class="yr-mini" data-act="jump" data-month="${m}" aria-label="${m + 1}월 달력으로 가기">
+      <span class="yr-mini-name">${m + 1}월</span>
+      <span class="yr-mini-grid" aria-hidden="true">${cells}</span>
+      ${monthPicks(evs).map(e => `<span class="yr-mini-pick">${e.star ? '★ ' : ''}${escapeHtml(e.title)}</span>`).join('')}
+    </button>`;
+    let weeks = '';
+    for (let i = 0; i < keys.length; i += 7) weeks += weekHtml(keys.slice(i, i + 7), evs, byDate);
+    months += `<section class="yr-month" id="yr-m${m}">
+      <h3>${m + 1}월</h3>
+      <div class="yr-week dow">${dayNamesKr.map(d => `<span>${d}</span>`).join('')}</div>
+      ${weeks}
+      <input type="text" maxlength="80" aria-label="${m + 1}월 한 줄" placeholder="${m + 1}월을 한 줄로 남긴다면" value="${escapeAttr(yearData.lines[mk]?.text || '')}" onchange="saveYearLine('${mk}', this.value)">
+    </section>`;
+  }
+  document.getElementById('year-months').innerHTML =
+    `<div class="yr-chips">${chips}</div><div class="yr-minis">${minis}</div>
+    <p class="cal-hint">일정을 누르면 ★을 주거나 종류를 바꿀 수 있어요.<br>날짜 동그라미 색은 그날 기분이에요.</p>${months}`;
+
+  const next = 'y' + (yearView + 1);
+  document.getElementById('year-review').innerHTML = `<h3>${yearView}년 돌아보기</h3>` + YEAR_ASKS.map(([k, q]) => `
+    <label class="yr-ask" for="yr-${k}">${q}</label>
+    <textarea id="yr-${k}" rows="2" maxlength="500" onchange="saveYearLine('y${yearView}-${k}', this.value)">${escapeHtml(yearData.lines[`y${yearView}-${k}`]?.text || '')}</textarea>`).join('') + `
+    <label class="yr-ask" for="yr-next">${yearView + 1}년의 방향 한 줄 (새해부터 앱 맨 위에 보여요)</label>
+    <input type="text" id="yr-next" maxlength="80" value="${escapeAttr(yearData.lines[next]?.text || '')}" onchange="saveYearLine('${next}', this.value)">`;
+}
+
+function kindOptions(cur) {
+  return Object.keys(YEAR_KINDS).map(k => `<option${k === cur ? ' selected' : ''}>${k}</option>`).join('');
+}
+
+function showYearEvent(id) {
+  const e = yearData.events[id];
+  if (!e) return;
+  showModal(`
+    <h3 style="overflow-wrap: anywhere;">${escapeHtml(e.title)}</h3>
+    <p style="font-size: 13px; color: var(--ink-3); margin: 4px 0 14px;">${eventDateLabel(e)}</p>
+    <label class="field-label" for="ye-kind">종류</label>
+    <select id="ye-kind" data-id="${escapeAttr(id)}" style="width: 100%; padding: 10px; font-size: 15px; margin-bottom: 14px;" onchange="changeYearEvent(this.dataset.id, { cal: this.value })">${kindOptions(kindOf(e))}</select>
+    <button class="btn-secondary" data-id="${escapeAttr(id)}" onclick="changeYearEvent(this.dataset.id, { star: ${!e.star} })">${e.star ? '★ 표시 지우기' : '★ 기억하고 싶은 일정'}</button>
+    <button class="btn-secondary" data-id="${escapeAttr(id)}" onclick="changeYearEvent(this.dataset.id, { hidden: true })">달력에서 빼기</button>
+    <div class="modal-actions"><button class="btn-primary" onclick="closeModal()">닫기</button></div>`);
+}
+
+async function changeYearEvent(id, change) {
+  yearData.events[id] = { ...yearData.events[id], ...change, updatedAt: new Date().toISOString() };
+  closeModal();
+  await commitYear();
+  renderYear();
+}
+
+function onYearClick(ev) {
+  document.activeElement?.blur(); // 쓰던 글을 먼저 저장한다 (iOS는 버튼을 눌러도 포커스가 남는다)
+  const btn = ev.target.closest('[data-act]');
+  if (!btn) return;
+  if (btn.dataset.act === 'event') return showYearEvent(btn.dataset.id);
+  if (btn.dataset.act === 'jump') return document.getElementById('yr-m' + btn.dataset.month).scrollIntoView({ behavior: 'smooth' });
+  yearKind = yearKind === btn.dataset.kind ? null : btn.dataset.kind;
+  renderYear();
+}
+
+function changeYear(delta) {
+  document.activeElement?.blur(); // 쓰던 글을 먼저 저장한다 (iOS는 버튼을 눌러도 포커스가 남는다)
+  yearView += delta;
+  setYearMsg('');
+  renderYear();
+}
+
+// 이미 있는 일정은 건드리지 않는다 (★·빼기 표시가 유지되도록). 추가한 개수를 돌려준다.
+// 파일에서 가져온 일정은 시각을 가장 옛날로 둔다. 다른 기기에서 나중에 같은 파일을 가져와도
+// 이미 해둔 ★·빼기 표시를 이기지 못하게 하려는 것.
+function addYearEvents(list, updatedAt = '1970-01-01T00:00:00.000Z') {
+  let added = 0;
+  list.forEach(e => {
+    const id = `${e.date}|${e.end}|${e.title}`;
+    if (yearData.events[id]) return;
+    yearData.events[id] = { date: e.date, end: e.end, title: e.title, cal: e.cal || '', updatedAt };
+    added++;
+  });
+  return added;
+}
+
+function showYearEventModal() {
+  const base = yearView === new Date().getFullYear() ? todayKey() : yearView + '-01-01';
+  showModal(`
+    <h3>일정 추가</h3>
+    <label class="field-label" for="ye-title">무슨 일이었나요?</label>
+    <input type="text" id="ye-title" maxlength="80" style="margin-bottom: 10px;">
+    <label class="field-label" for="ye-date">시작한 날</label>
+    <input type="date" id="ye-date" value="${base}" style="margin-bottom: 10px;">
+    <label class="field-label" for="ye-end">끝난 날 (하루면 비워두세요)</label>
+    <input type="date" id="ye-end" style="margin-bottom: 10px;">
+    <label class="field-label" for="ye-cal">종류</label>
+    <select id="ye-cal" style="width: 100%; padding: 10px; font-size: 15px;">${kindOptions('생활')}</select>
+    <p id="ye-err" role="alert" style="color: var(--accent); min-height: 20px; margin: 8px 0;"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">취소</button>
+      <button class="btn-primary" onclick="saveYearEvent()">추가</button>
+    </div>`);
+}
+
+async function saveYearEvent() {
+  const title = document.getElementById('ye-title').value.trim();
+  const date = document.getElementById('ye-date').value;
+  const end = document.getElementById('ye-end').value || date;
+  const err = document.getElementById('ye-err');
+  if (!title) { err.textContent = '일정 이름을 적어주세요'; return; }
+  if (!validDateKey(date)) { err.textContent = '시작한 날을 골라주세요'; return; }
+  if (!validDateKey(end)) { err.textContent = '끝난 날을 다시 골라주세요'; return; }
+  if (end < date) { err.textContent = '끝난 날이 시작한 날보다 빨라요'; return; }
+  // 전에 뺐던 일정을 직접 다시 넣으면 되살린다
+  const old = yearData.events[`${date}|${end}|${title}`];
+  const cal = document.getElementById('ye-cal').value;
+  if (old) Object.assign(old, { hidden: false, cal, updatedAt: new Date().toISOString() });
+  else addYearEvents([{ title, date, end, cal }], new Date().toISOString());
+  await commitYear();
+  closeModal();
+  yearView = Number(date.slice(0, 4));
+  yearKind = null;
+  await renderYear();
+  document.getElementById('yr-m' + (Number(date.slice(5, 7)) - 1)).scrollIntoView();
+}
+
+function shiftKey(key, n) {
+  const [y, m, d] = key.split('-').map(Number);
+  const t = new Date(y, m - 1, d + n);
+  return dateKey(t.getFullYear(), t.getMonth(), t.getDate());
+}
+
+function parseIcsDate(raw) {
+  const m = String(raw).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+  if (!m) return null;
+  if (m[7]) {
+    const t = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]));
+    return { key: dateKey(t.getFullYear(), t.getMonth(), t.getDate()), midnight: t.getHours() + t.getMinutes() === 0 };
+  }
+  return { key: `${m[1]}-${m[2]}-${m[3]}`, midnight: !m[4] || (m[4] === '00' && m[5] === '00') };
+}
+
+// 반복 규칙을 from~to 사이의 시작일 목록으로 편다. 못 다루는 규칙이면 null.
+function expandRule(rule, start, from, to) {
+  const r = Object.fromEntries(rule.split(';').map(x => x.split('=')));
+  const step = Math.max(1, parseInt(r.INTERVAL) || 1);
+  const untilDate = r.UNTIL ? parseIcsDate(r.UNTIL) : null;
+  const last = untilDate && untilDate.key < to ? untilDate.key : to;
+  const max = parseInt(r.COUNT) || Infinity;
+  const codes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const [y, m, d] = start.split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  const byDay = r.BYDAY ? r.BYDAY.split(',') : [codes[dow]];
+  if (!['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'].includes(r.FREQ)) return null;
+  if (r.BYSETPOS || r.BYWEEKNO || r.BYYEARDAY) return null;
+  if (r.FREQ === 'WEEKLY' ? byDay.some(x => !codes.includes(x)) : r.BYDAY) return null;
+  if (r.BYMONTHDAY && !(r.FREQ === 'MONTHLY' && Number(r.BYMONTHDAY) === d)) return null;
+  if (r.BYMONTH && !(r.FREQ === 'YEARLY' && Number(r.BYMONTH) === m)) return null;
+  const out = [];
+  let count = 0;
+  const add = k => {
+    if (k < start) return true;
+    if (k > last || count >= max) return false;
+    count++;
+    if (k >= from) out.push(k);
+    return true;
+  };
+  for (let i = 0; i < 40000; i++) {
+    if (r.FREQ === 'DAILY') {
+      if (!add(shiftKey(start, i * step))) break;
+    } else if (r.FREQ === 'WEEKLY') {
+      const weekStart = r.WKST === 'SU' ? 0 : 1;
+      const base = shiftKey(start, -((dow - weekStart + 7) % 7) + i * step * 7);
+      const offs = byDay.map(x => (codes.indexOf(x) - weekStart + 7) % 7).sort((a, b) => a - b);
+      if (!offs.every(o => add(shiftKey(base, o)))) break;
+    } else {
+      const months = i * step * (r.FREQ === 'YEARLY' ? 12 : 1);
+      const t = new Date(y, m - 1 + months, 1);
+      const k = dateKey(t.getFullYear(), t.getMonth(), d);
+      if (k.slice(0, 7) > last.slice(0, 7)) break;
+      if (validDateKey(k) && !add(k)) break;
+    }
+  }
+  return out;
+}
+
+function parseIcs(text, year) {
+  const from = year + '-01-01', to = year + '-12-31';
+  const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+  const calName = (lines.find(l => l.startsWith('X-WR-CALNAME:')) || '').slice(13).trim();
+  const unescape = v => v.replace(/\\([nN,;\\])/g, (_, c) => /n/i.test(c) ? ' ' : c).trim();
+  const raws = [];
+  let cur = null, depth = 0;
+  lines.forEach(l => {
+    if (l === 'BEGIN:VEVENT') { cur = { ex: [] }; depth = 0; return; }
+    if (!cur) return;
+    if (l === 'END:VEVENT') { raws.push(cur); cur = null; return; }
+    if (l.startsWith('BEGIN:')) { depth++; return; }
+    if (l.startsWith('END:')) { depth--; return; }
+    if (depth) return;
+    const m = l.match(/^([A-Z-]+)((?:;[^:"]*(?:"[^"]*"[^:"]*)*)?):(.*)$/);
+    if (!m) return;
+    if (m[1] === 'EXDATE') cur.ex.push(...m[3].split(',').map(x => parseIcsDate(x)?.key));
+    else cur[m[1]] = m[3];
+  });
+  const events = [];
+  let skipped = 0;
+  const moved = {};
+  raws.forEach(r => {
+    const k = r['RECURRENCE-ID'] && parseIcsDate(r['RECURRENCE-ID'])?.key;
+    if (k) (moved[r.UID] = moved[r.UID] || []).push(k);
+  });
+  raws.forEach(r => {
+    const s = parseIcsDate(r.DTSTART || '');
+    const title = unescape(r.SUMMARY || '');
+    if (!s || !title) { skipped++; return; }
+    if (r.STATUS === 'CANCELLED') return;
+    const e = r.DTEND ? parseIcsDate(r.DTEND) : null;
+    let end = e ? e.key : s.key;
+    // 종일 일정과 자정에 끝나는 일정은 DTEND가 '다음 날'이다
+    if (e && e.midnight && end > s.key) end = shiftKey(end, -1);
+    if (end < s.key) end = s.key;
+    const span = Math.round((new Date(end) - new Date(s.key)) / 86400000);
+    let starts = [s.key];
+    if (r.RRULE && !r['RECURRENCE-ID']) {
+      starts = expandRule(r.RRULE, s.key, shiftKey(from, -span), to);
+      if (!starts) { skipped++; return; }
+      const ex = new Set([...r.ex, ...(moved[r.UID] || [])]);
+      starts = starts.filter(k => !ex.has(k));
+    }
+    starts.forEach(k => {
+      const last = shiftKey(k, span);
+      if (k <= to && last >= from) events.push({ date: k, end: last, title, cal: calName });
+    });
+  });
+  return { events, skipped };
+}
+
+function parseYearJson(text, year) {
+  const data = JSON.parse(text);
+  const list = Array.isArray(data) ? data : data.events;
+  if (!Array.isArray(list)) throw new Error('일정 목록이 없는 파일이에요');
+  const events = [];
+  let skipped = 0;
+  list.forEach(x => {
+    const title = typeof x?.title === 'string' ? x.title.trim() : '';
+    const end = x?.end || x?.date;
+    if (!title || !validDateKey(x.date) || !validDateKey(end) || end < x.date) { skipped++; return; }
+    if (x.date <= year + '-12-31' && end >= year + '-01-01') events.push({ date: x.date, end, title, cal: typeof x.cal === 'string' ? x.cal : '' });
+  });
+  return { events, skipped };
+}
+
+async function importYearFile(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    const text = (await file.text()).replace(/^\ufeff/, '');
+    const res = text.trimStart().startsWith('BEGIN:VCALENDAR') ? parseIcs(text, yearView) : parseYearJson(text, yearView);
+    const added = addYearEvents(res.events);
+    if (added && !await commitYear()) return;
+    await renderYear();
+    const same = res.events.length - added;
+    setYearMsg(`${yearView}년 일정 ${added}개 추가` + (same ? ` · 이미 있던 ${same}개 제외` : '') + (res.skipped ? ` · 읽지 못한 ${res.skipped}개` : ''));
+  } catch (e) {
+    setYearMsg('가져오지 못했어요: ' + (e instanceof SyntaxError ? '일정 파일(.ics, .json)이 아니에요' : e.message));
+  }
 }
 
 // ============ STATS ============
@@ -2959,6 +3472,7 @@ async function updatePushSummary() {
 const GIST_FILENAME = 'mood-tracker.json';
 const GIST_API = 'https://api.github.com';
 let syncInFlight = null;
+let syncAgain = false; // 동기화 도중 저장된 것이 있으면 끝난 뒤 한 번 더 돈다
 
 function syncCfg() {
   return {
@@ -3013,23 +3527,24 @@ function parseGistId(raw) {
 async function readRemote() {
   const gist = await gistFetch('/gists/' + syncCfg().gistId);
   const file = gist.files && gist.files[GIST_FILENAME];
-  if (!file) return { entries: [], settings: null };
+  if (!file) return { entries: [], settings: null, year: null };
   let text = file.content;
   if (file.truncated || text == null) {
     const raw = await fetch(file.raw_url, { cache: 'no-store' });
     if (!raw.ok) throw new Error('원격 데이터를 읽지 못했어요');
     text = await raw.text();
   }
-  if (!text || !text.trim()) return { entries: [], settings: null };
+  if (!text || !text.trim()) return { entries: [], settings: null, year: null };
   const data = JSON.parse(text);
   return {
     entries: Array.isArray(data.entries) ? data.entries : [],
-    settings: (data.settings && typeof data.settings === 'object') ? data.settings : null
+    settings: (data.settings && typeof data.settings === 'object') ? data.settings : null,
+    year: data.year || null
   };
 }
 
-async function writeRemote(entries, settings) {
-  const content = JSON.stringify({ exportedAt: new Date().toISOString(), entries: entries, settings: settings }, null, 2);
+async function writeRemote(entries, settings, year) {
+  const content = JSON.stringify({ exportedAt: new Date().toISOString(), entries: entries, settings: settings, year: year }, null, 2);
   const files = {};
   files[GIST_FILENAME] = { content: content };
   await gistFetch('/gists/' + syncCfg().gistId, {
@@ -3063,7 +3578,7 @@ async function syncNow() {
   if (!syncEnabled()) return null;
   if (syncInFlight) return syncInFlight;
   syncInFlight = (async () => {
-    const { entries: remote, settings: remoteSettings } = await readRemote();
+    const { entries: remote, settings: remoteSettings, year: remoteYearRaw } = await readRemote();
     const local = await getAllEntries();
     const byDate = {};
     local.forEach(e => { if (e && e.date) byDate[e.date] = e; });
@@ -3087,15 +3602,25 @@ async function syncNow() {
       settingsPulled = true;
     }
 
+    const remoteYear = normalizeYear(remoteYearRaw);
+    const mergedYear = mergeYear(yearData, remoteYear);
+    const yearPulled = yearFingerprint(mergedYear) !== yearFingerprint(yearData);
+    if (yearPulled) {
+      yearData = mergedYear;
+      await persistYear();
+    }
+
     const merged = Object.keys(byDate).sort().map(k => byDate[k]);
     const remoteSorted = remote.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const settingsDiffer = JSON.stringify(remoteSettings || null) !== JSON.stringify(appSettings);
-    const pushed = entriesFingerprint(merged) !== entriesFingerprint(remoteSorted) || settingsDiffer;
-    if (pushed) await writeRemote(merged, appSettings);
+    const pushed = entriesFingerprint(merged) !== entriesFingerprint(remoteSorted) || settingsDiffer
+      || yearFingerprint(yearData) !== yearFingerprint(remoteYear);
+    if (pushed) await writeRemote(merged, appSettings, yearData);
 
     localStorage.setItem('lastSyncAt', new Date().toISOString());
     if (settingsPulled) updateProteinUI();
-    if (pulled > 0) refreshCurrentView();
+    if (yearPulled) renderYearTop();
+    if (pulled > 0 || yearPulled) refreshCurrentView();
     updateSyncSummary();
     return { pulled: pulled, pushed: pushed, total: merged.length };
   })();
@@ -3103,18 +3628,25 @@ async function syncNow() {
     return await syncInFlight;
   } finally {
     syncInFlight = null;
+    if (syncAgain) {
+      syncAgain = false;
+      setTimeout(autoSync, 0);
+    }
   }
 }
 
 function refreshCurrentView() {
   if (document.getElementById('screen-cal').style.display !== 'none') renderCalendar();
   else if (document.getElementById('screen-stat').style.display !== 'none') renderStats();
+  else if (document.getElementById('screen-year').style.display !== 'none'
+    && !document.getElementById('screen-year').contains(document.activeElement)) renderYear();
   renderStreakAndSparkline();
 }
 
 // 저장 직후 조용히 동기화. 실패해도 저장 자체는 이미 끝났으니 방해하지 않는다.
 function autoSync() {
   if (!syncEnabled()) return;
+  if (syncInFlight) { syncAgain = true; return; }
   syncNow().catch(e => {
     console.log('sync failed:', e.message);
     updateSyncSummary('⚠️ 동기화 실패: ' + e.message);
@@ -3190,7 +3722,7 @@ async function findOrCreateGist() {
   const all = await getAllEntries();
   all.sort((a, b) => a.date.localeCompare(b.date));
   const files = {};
-  files[GIST_FILENAME] = { content: JSON.stringify({ exportedAt: new Date().toISOString(), entries: all, settings: appSettings }, null, 2) };
+  files[GIST_FILENAME] = { content: JSON.stringify({ exportedAt: new Date().toISOString(), entries: all, settings: appSettings, year: yearData }, null, 2) };
   const created = await gistFetch('/gists', {
     method: 'POST',
     body: JSON.stringify({
@@ -3263,7 +3795,8 @@ function confirmDisconnect() {
 // ============ EXPORT / IMPORT ============
 async function exportData(format) {
   const all = await getAllEntries();
-  if (all.length === 0) { alert('내보낼 데이터가 없어요'); return; }
+  const hasYear = Object.keys(yearData.lines).length + Object.keys(yearData.events).length > 0;
+  if (all.length === 0 && !(format === 'json' && hasYear)) { alert('내보낼 데이터가 없어요'); return; }
   all.sort((a,b) => a.date.localeCompare(b.date));
 
   let content, filename, mime;
@@ -3299,7 +3832,7 @@ async function exportData(format) {
     filename = `mood-tracker-${todayKey()}.csv`;
     mime = 'text/csv';
   } else {
-    content = JSON.stringify({ exportedAt: new Date().toISOString(), entries: all, settings: appSettings }, null, 2);
+    content = JSON.stringify({ exportedAt: new Date().toISOString(), entries: all, settings: appSettings, year: yearData }, null, 2);
     filename = `mood-tracker-${todayKey()}.json`;
     mime = 'application/json';
   }
@@ -3344,6 +3877,7 @@ async function importData(input) {
     `);
     window._pendingImport = data.entries;
     window._pendingImportSettings = (data.settings && typeof data.settings === 'object') ? data.settings : null;
+    window._pendingImportYear = data.year || null;
   } catch (e) {
     alert('가져오기 실패: ' + e.message);
   }
@@ -3363,6 +3897,12 @@ async function confirmImport() {
     await persistSettings();
     updateProteinUI();
   }
+  if (window._pendingImportYear) {
+    yearData = mergeYear(yearData, normalizeYear(window._pendingImportYear));
+    await persistYear();
+    renderYearTop();
+  }
+  window._pendingImportYear = null;
   alert(`${entries.length}개 복원 완료`);
   window._pendingImport = null;
   window._pendingImportSettings = null;
@@ -3442,6 +3982,13 @@ async function init() {
   syncMealChips();
   renderRpeGrid();
   await loadSettings();
+  try {
+    await loadYear();
+  } catch (e) {
+    console.log('year load failed:', e);
+  }
+  renderYearTop();
+  document.getElementById('year-months').addEventListener('click', onYearClick);
   updateProteinUI();
   loadWeather();
   renderStreakAndSparkline();
